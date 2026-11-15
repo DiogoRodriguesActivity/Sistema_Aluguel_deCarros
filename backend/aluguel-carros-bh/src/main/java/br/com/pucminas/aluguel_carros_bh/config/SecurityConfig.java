@@ -25,6 +25,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 
 @Configuration
@@ -33,8 +34,15 @@ public class SecurityConfig {
     @Value("${app.jwt.secret}")
     private String segredo;
 
+    @Value("${app.cors.origens:http://localhost:5173,http://127.0.0.1:5173}")
+    private String origensCors;
+
     private SecretKey chave() {
-        return new SecretKeySpec(segredo.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        byte[] chave = segredo.getBytes(StandardCharsets.UTF_8);
+        if (chave.length < 32) {
+            throw new IllegalStateException("app.jwt.secret must contain at least 32 bytes");
+        }
+        return new SecretKeySpec(chave, "HmacSHA256");
     }
 
     @Bean
@@ -72,6 +80,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/pedidos").hasRole("AGENTE")
                         .requestMatchers("/api/pedidos/meus").hasRole("CLIENTE")
                         .requestMatchers(HttpMethod.POST, "/api/pedidos").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.POST, "/api/pedidos/*/avaliacao",
+                                "/api/pedidos/*/contrato").hasRole("AGENTE")
+                        .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/analise").hasRole("AGENTE")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(conversor)));
         return http.build();
@@ -80,7 +91,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:5173"));
+        config.setAllowedOriginPatterns(Arrays.stream(origensCors.split(","))
+                .map(String::trim)
+                .filter(origem -> !origem.isEmpty())
+                .toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

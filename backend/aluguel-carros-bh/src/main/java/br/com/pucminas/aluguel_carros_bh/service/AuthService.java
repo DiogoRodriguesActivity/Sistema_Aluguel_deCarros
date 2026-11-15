@@ -3,7 +3,9 @@ package br.com.pucminas.aluguel_carros_bh.service;
 import br.com.pucminas.aluguel_carros_bh.dto.LoginRequest;
 import br.com.pucminas.aluguel_carros_bh.dto.LoginResponse;
 import br.com.pucminas.aluguel_carros_bh.model.Agente;
+import br.com.pucminas.aluguel_carros_bh.model.Banco;
 import br.com.pucminas.aluguel_carros_bh.model.Cliente;
+import br.com.pucminas.aluguel_carros_bh.model.Empresa;
 import br.com.pucminas.aluguel_carros_bh.model.Usuario;
 import br.com.pucminas.aluguel_carros_bh.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -52,6 +54,7 @@ public class AuthService {
                 .encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();
 
-        return new LoginResponse(token, u.getId(), papel, nome);
+        String tipoAgente = u instanceof Banco ? "BANCO" : u instanceof Empresa ? "EMPRESA" : null;
+        return new LoginResponse(token, u.getId(), papel, nome, tipoAgente);
     }
 }

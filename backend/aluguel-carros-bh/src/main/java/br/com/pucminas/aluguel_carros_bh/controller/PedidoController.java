@@ -2,6 +2,10 @@ package br.com.pucminas.aluguel_carros_bh.controller;
 
 import br.com.pucminas.aluguel_carros_bh.dto.PedidoRequest;
 import br.com.pucminas.aluguel_carros_bh.dto.PedidoResponse;
+import br.com.pucminas.aluguel_carros_bh.dto.AvaliacaoRequest;
+import br.com.pucminas.aluguel_carros_bh.dto.AvaliacaoResponse;
+import br.com.pucminas.aluguel_carros_bh.dto.ContratoCreditoRequest;
+import br.com.pucminas.aluguel_carros_bh.dto.ContratoCreditoResponse;
 import br.com.pucminas.aluguel_carros_bh.security.Acesso;
 import br.com.pucminas.aluguel_carros_bh.service.PedidoService;
 import jakarta.validation.Valid;
@@ -50,5 +54,24 @@ public class PedidoController {
     @PatchMapping("/{id}/cancelar")
     public PedidoResponse cancelar(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
         return pedidoService.cancelar(id, Acesso.id(jwt));
+    }
+
+    @PatchMapping("/{id}/analise")
+    public PedidoResponse iniciarAnalise(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        return pedidoService.iniciarAnalise(id, Acesso.id(jwt));
+    }
+
+    @PostMapping("/{id}/avaliacao")
+    public AvaliacaoResponse avaliar(@PathVariable Long id, @Valid @RequestBody AvaliacaoRequest req,
+                                     @AuthenticationPrincipal Jwt jwt) {
+        return pedidoService.avaliar(id, Acesso.id(jwt), req);
+    }
+
+    @PostMapping("/{id}/contrato")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ContratoCreditoResponse criarContrato(@PathVariable Long id,
+                                                 @Valid @RequestBody ContratoCreditoRequest req,
+                                                 @AuthenticationPrincipal Jwt jwt) {
+        return pedidoService.criarContrato(id, Acesso.id(jwt), req);
     }
 }

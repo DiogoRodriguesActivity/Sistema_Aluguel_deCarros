@@ -36,6 +36,9 @@ public class Pedido {
     @JoinColumn(name = "agente_id")
     private Agente agente;
 
+    @OneToOne(mappedBy = "pedido", fetch = FetchType.LAZY)
+    private ContratoCredito contratoCredito;
+
     @PrePersist
     void aoCriar() {
         if (dataCriacao == null) dataCriacao = LocalDateTime.now();

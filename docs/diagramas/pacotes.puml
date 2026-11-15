@@ -1,0 +1,67 @@
+@startuml
+skinparam packageStyle rectangle
+
+package "Front-end (React + Vite)" {
+  [Páginas de login e cadastro]
+  [Painel do cliente]
+  [Painel do agente]
+  [Cliente HTTP /api]
+}
+
+package "Back-end (Spring Boot / MVC)" {
+  package "controller" {
+    [AuthController]
+    [ClienteController]
+    [AutomovelController]
+    [PedidoController]
+  }
+  package "service" {
+    [AuthService]
+    [ClienteService]
+    [AutomovelService]
+    [PedidoService]
+  }
+  package "repository (Spring Data JPA)" as repos {
+    [UsuarioRepository]
+    [ClienteRepository]
+    [AutomovelRepository]
+    [PedidoRepository]
+    [AvaliacaoFinanceiraRepository]
+    [ContratoCreditoRepository]
+  }
+  package "model" {
+    [Usuario / Cliente / Agente]
+    [Automovel / Pedido]
+    [AvaliacaoFinanceira / ContratoCredito]
+  }
+  [Spring Security + JWT]
+}
+
+database "Supabase PostgreSQL" as db
+
+[Páginas de login e cadastro] --> [Cliente HTTP /api]
+[Painel do cliente] --> [Cliente HTTP /api]
+[Painel do agente] --> [Cliente HTTP /api]
+[Cliente HTTP /api] --> [AuthController]
+[Cliente HTTP /api] --> [ClienteController]
+[Cliente HTTP /api] --> [AutomovelController]
+[Cliente HTTP /api] --> [PedidoController]
+[AuthController] --> [AuthService]
+[ClienteController] --> [ClienteService]
+[AutomovelController] --> [AutomovelService]
+[PedidoController] --> [PedidoService]
+[AuthService] --> [UsuarioRepository]
+[ClienteService] --> [ClienteRepository]
+[AutomovelService] --> [AutomovelRepository]
+[PedidoService] --> [PedidoRepository]
+[PedidoService] --> [AvaliacaoFinanceiraRepository]
+[PedidoService] --> [ContratoCreditoRepository]
+[UsuarioRepository] ..> [model]
+[ClienteRepository] ..> [model]
+[AutomovelRepository] ..> [model]
+[PedidoRepository] ..> [model]
+[AvaliacaoFinanceiraRepository] ..> [model]
+[ContratoCreditoRepository] ..> [model]
+[Spring Security + JWT] ..> [AuthController]
+repos --> db
+@enduml

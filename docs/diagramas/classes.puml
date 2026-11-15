@@ -1,0 +1,92 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+abstract class Usuario {
+  id: Long
+  login: String
+  senha: String
+}
+
+class Cliente {
+  rg: String
+  cpf: String
+  nome: String
+  endereco: String
+  profissao: String
+}
+
+abstract class Agente {
+  nome: String
+}
+
+class Empresa {
+  cnpj: String
+}
+
+class Banco {
+  cnpj: String
+}
+
+class Rendimento {
+  id: Long
+  entidadeEmpregadora: String
+  valor: Decimal
+}
+
+class Automovel {
+  id: Long
+  matricula: String
+  ano: Integer
+  marca: String
+  modelo: String
+  placa: String
+}
+
+class Pedido {
+  id: Long
+  dataCriacao: DateTime
+  status: StatusPedido
+}
+
+class AvaliacaoFinanceira {
+  id: Long
+  data: DateTime
+  parecer: Parecer
+  observacao: String
+}
+
+class ContratoCredito {
+  id: Long
+  valor: Decimal
+  taxaJuros: Decimal
+  parcelas: Integer
+  data: Date
+}
+
+enum StatusPedido {
+  CRIADO
+  EM_ANALISE
+  APROVADO
+  REPROVADO
+  CANCELADO
+}
+
+enum Parecer {
+  POSITIVO
+  NEGATIVO
+}
+
+Usuario <|-- Cliente
+Usuario <|-- Agente
+Agente <|-- Empresa
+Agente <|-- Banco
+Cliente "1" *-- "0..3" Rendimento
+Cliente "1" -- "0..*" Pedido
+Automovel "1" -- "0..*" Pedido
+Usuario "0..1" -- "0..*" Automovel : proprietário
+Agente "0..1" -- "0..*" Pedido : responsável
+Pedido "1" *-- "0..*" AvaliacaoFinanceira
+Agente "1" -- "0..*" AvaliacaoFinanceira
+Pedido "1" -- "0..1" ContratoCredito
+Banco "1" -- "0..*" ContratoCredito
+@enduml

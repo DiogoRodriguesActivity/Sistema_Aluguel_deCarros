@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 
 const vazio = {
@@ -26,7 +27,8 @@ export default function Cadastro() {
 
     setEnviando(true)
     try {
-      const { confirmar, ...dados } = form
+      const dados = { ...form }
+      delete dados.confirmar
       await api('/api/clientes', {
         method: 'POST',
         body: JSON.stringify({
@@ -111,12 +113,13 @@ export default function Cadastro() {
         </label>
 
         {erro && <p className="erro">{erro}</p>}
-        {ok && <p className="sucesso">Conta criada com sucesso!</p>}
+        {ok && <p className="sucesso" role="status">Conta criada com sucesso! Agora faça login.</p>}
 
         <button type="submit" disabled={enviando}>
           {enviando ? 'Criando...' : 'Criar minha conta'}
         </button>
       </form>
+      <p className="auth-footer">Já tem uma conta? <Link to="/login">Entrar</Link></p>
     </main>
   )
 }
